@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Dashboard Deutschland – interaktiver Diagramm-Generator</title>
+  <style>
+    :root{
+      --blue:#5b9bd5; --blue-dark:#2f6fa3; --yellow:#ffc000; --yellow-dark:#9d7600;
+      --green:#70ad47; --green-dark:#4f8d31; --petrol:#4f9a8b; --petrol-dark:#2f6f64;
+      --red:#c0504d; --purple:#8a6bb7; --purple-dark:#65458f; --orange:#d08a3d;
+      --text:#2b2b2b; --muted:#6f6f6f; --line:#9e9e9e; --page:#fff; --bg:#f3f5f7;
+      --soft:#f7f9fb; --shadow:0 12px 30px rgba(0,0,0,.08); --radius:14px;
+      --series1:#2f6fa3; --series2:#c0504d; --series3:#70ad47; --series4:#8a6bb7; --series5:#d08a3d;
+    }
+    *{box-sizing:border-box} html{scroll-behavior:smooth}
+    body{margin:0;background:var(--bg);color:var(--text);font-family:Calibri,Candara,"Segoe UI",Arial,sans-serif;font-size:16px;line-height:1.5}
+    button,input,select,textarea{font:inherit} button{touch-action:manipulation}
+    .app{max-width:1180px;margin:28px auto;padding:0 18px 56px}
+    .worksheet{background:var(--page);border:1px solid #d5d5d5;box-shadow:var(--shadow);padding:30px 30px 36px;overflow:hidden}
+    .top-meta{display:grid;grid-template-columns:1fr 1fr 1fr;align-items:center;color:#a4a4a4;font-size:13px;letter-spacing:.2px;margin-bottom:3px;padding:3px 0 4px}
+    .top-meta div:nth-child(2){text-align:center}.top-meta div:nth-child(3){text-align:right}
+    .rule{height:1px;background:#8f8f8f;margin:0 -30px 12px}
+    h1{font-size:25px;line-height:1.2;margin:0 0 8px;font-weight:700} h2{font-size:18px;margin:0 0 10px;font-weight:700} h3{font-size:16px;margin:0 0 8px;font-weight:700} p{margin:0 0 12px}
+    .lead{color:#4d4d4d;max-width:940px;margin-bottom:20px}
+    .section-row{display:grid;grid-template-columns:76px minmax(0,1fr);gap:12px;margin:22px 0;align-items:start}
+    .badge{position:sticky;top:12px;width:58px;height:58px;border-radius:8px;display:flex;align-items:center;justify-content:center;background:var(--yellow);color:#fff;font-weight:700;font-size:20px;box-shadow:0 2px 0 rgba(0,0,0,.12)}
+    .box{border:1px solid #9e9e9e;background:#fff;overflow:hidden;min-width:0}.box-title{background:var(--blue);color:#fff;font-weight:700;padding:9px 12px;font-size:17px}.box-body{padding:18px 22px 20px;min-width:0}
+    .intro-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(260px,.9fr);gap:22px;align-items:start}
+    .plain-card{background:var(--soft);border:1px solid #d8d8d8;border-radius:12px;padding:14px 15px;min-width:0}.formula-card{background:#fff;border:1px solid #d8d8d8;border-left:6px solid var(--yellow);border-radius:10px;padding:12px 14px;margin-top:12px}
+    .muted{color:var(--muted)} .small-text{font-size:13px;color:var(--muted)} .nowrap{white-space:nowrap}
+    .toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0 0}button{border:0;border-radius:999px;padding:9px 13px;background:var(--blue);color:#fff;font-weight:700;cursor:pointer;box-shadow:0 2px 0 rgba(0,0,0,.12)}button:hover{filter:brightness(.97)}button:focus-visible{outline:3px solid rgba(91,155,213,.35);outline-offset:2px}button.secondary{background:#6f6f6f}button.green{background:var(--green)}button.yellow{background:var(--yellow);color:#fff}button.red{background:var(--red)}button.ghost{background:#fff;color:#444;border:1px solid #cfcfcf;box-shadow:none}button.small{padding:7px 11px;font-size:13px}
+    .steps-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:14px}.step-card{border:1px solid #d8d8d8;border-radius:11px;padding:12px;background:#fff;min-width:0}.step-no{display:inline-flex;width:25px;height:25px;border-radius:50%;align-items:center;justify-content:center;background:#777;color:#fff;font-size:13px;font-weight:700;margin-bottom:8px}.step-card:nth-child(1){border-top:5px solid var(--blue)}.step-card:nth-child(2){border-top:5px solid var(--green)}.step-card:nth-child(3){border-top:5px solid var(--orange)}.step-card:nth-child(4){border-top:5px solid var(--purple)}
+    .lab-layout{display:grid;grid-template-columns:minmax(320px,.88fr) minmax(480px,1.35fr);gap:18px;align-items:start}.control-panel{border:1px solid #d4d4d4;border-radius:13px;background:#fbfbfb;overflow:hidden;border-top:6px solid var(--blue)}.panel-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;padding:12px 14px 8px;background:#fff}.panel-head h3{font-size:18px;margin:0}.controls{padding:6px 14px 12px}.control-row{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid #e6e6e6}.control-row:last-child{border-bottom:0}.control-letter{width:34px;height:34px;border-radius:9px;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px;background:var(--blue)}.control-main label{font-weight:700;display:block;margin-bottom:4px}.control-main small{display:block;color:var(--muted);font-size:12px;line-height:1.25;margin-top:4px}select,input[type="text"],input[type="number"],textarea{width:100%;border:1px solid #cfcfcf;border-radius:8px;padding:8px 9px;background:#fff}textarea{min-height:74px;resize:vertical}.checkbox-list{display:grid;gap:7px;max-height:212px;overflow:auto;padding:8px;background:#fff;border:1px solid #ddd;border-radius:10px}.check-item{display:grid;grid-template-columns:auto 1fr;gap:8px;align-items:start;font-size:14px}.check-item input{margin-top:3px;accent-color:var(--blue)}.pill-row{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px}.pill{display:inline-flex;align-items:center;gap:5px;border-radius:999px;background:#eef5fb;color:var(--blue-dark);border:1px solid #c9ddee;padding:5px 9px;font-size:12px;font-weight:700}
+    .chart-column{min-width:0}.chart-toolbar{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:8px}.chart-toolbar p{margin:0;color:var(--muted);font-size:14px}.chart-wrap{border:1px solid #d8d8d8;border-radius:13px;background:#fff;padding:10px;overflow:hidden}svg{display:block;width:100%;height:auto;max-width:100%}.legend{display:flex;gap:14px;flex-wrap:wrap;align-items:center;color:#555;font-size:14px;margin:10px 0 0}.legend-item{display:flex;align-items:center;gap:7px}.swatch{width:20px;height:10px;border-radius:999px;display:inline-block;background:#999}.stat-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px}.stat-card{border:1px solid #d8d8d8;border-radius:11px;background:#fff;overflow:hidden;min-width:0}.stat-card .kicker{padding:6px 9px;color:#fff;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.03em;background:#777}.stat-card .value{padding:10px 9px 3px;font-weight:700;font-size:20px;word-break:break-word}.stat-card .note{padding:0 9px 10px;color:var(--muted);font-size:12px;line-height:1.25}.k-blue{background:var(--blue)!important}.k-green{background:var(--green)!important}.k-orange{background:var(--orange)!important}.k-purple{background:var(--purple)!important}
+    .data-table-wrap{border:1px solid #d8d8d8;border-radius:13px;background:#fff;overflow:auto;max-height:360px}.data-table{width:100%;border-collapse:collapse;font-size:13px}.data-table th{position:sticky;top:0;background:var(--blue);color:#fff;text-align:left;padding:8px 9px}.data-table td{border-top:1px solid #ececec;padding:7px 9px;white-space:nowrap}.data-table tr:nth-child(even) td{background:#fafafa}.feedback{min-height:54px;border-radius:11px;padding:11px 13px;background:#f5f5f5;border:1px solid #ddd;color:#444;margin-top:12px}.feedback.success{background:#eef8e9;border-color:#bfd8af;color:#315c20}.feedback.error{background:#fff0ef;border-color:#e1b6b3;color:#7b302d}.feedback.hint{background:#fff8df;border-color:#ffe08a;color:#584700}.source-note{border-top:1px solid #ddd;margin-top:24px;padding-top:12px;color:#777;font-size:13px}
+    .loader{display:none;align-items:center;gap:8px;color:var(--blue-dark);font-weight:700}.loader.active{display:flex}.spinner{width:18px;height:18px;border:3px solid #dceaf6;border-top-color:var(--blue-dark);border-radius:50%;animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+    @media(max-width:980px){.intro-grid,.lab-layout{grid-template-columns:1fr}.steps-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(max-width:760px){.top-meta{grid-template-columns:1fr;gap:2px;text-align:center}.top-meta div:nth-child(3){text-align:center}.section-row{grid-template-columns:1fr}.badge{position:static;width:54px;height:44px;font-size:18px}.worksheet{padding:24px 16px 28px}.rule{margin-left:-16px;margin-right:-16px}.box-body{padding:14px}.chart-toolbar,.panel-head{flex-direction:column}.control-row{grid-template-columns:1fr}.control-letter{width:auto;height:28px}.stat-grid,.steps-grid{grid-template-columns:1fr}}
+    @media print{body{background:#fff}.app{margin:0;padding:0;max-width:none}.worksheet{box-shadow:none;border:0;padding:14mm}button,.toolbar,.panel-actions{display:none!important}.badge{position:static}.section-row,.box,.chart-wrap,.control-panel{break-inside:avoid}}
+  </style>
+</head>
+<body>
+  <main class="app">
+    <article class="worksheet">
+      <div class="top-meta"><div>KLI</div><div>Wirtschaft / Politik / Erdkunde</div><div>Dashboard Deutschland</div></div>
+      <div class="rule"></div>
+      <h1>01. Dashboard Deutschland – Diagramme aus aktuellen Indikatoren erstellen</h1>
+      <p class="lead">Dieses Onepage-Dashboard lädt Indikatoren aus der Datenbasis des Dashboard Deutschland und zeichnet daraus eigene Linien- oder Balkendiagramme. Du kannst mehrere Reihen vergleichen, Werte normalisieren, den Zeitraum begrenzen und die Datentabelle für Aufgaben oder Arbeitsblätter nutzen.</p>
+
+      <section class="section-row">
+        <div class="badge">M1</div>
+        <div class="box">
+          <div class="box-title">Was wird hier geladen?</div>
+          <div class="box-body intro-grid">
+            <div>
+              <h2>Prinzip</h2>
+              <p>Die API liefert Indikatoren als JSON. Dieses Dashboard versucht daraus automatisch Zeitreihen zu erkennen. Falls die Struktur eines Indikators anders aufgebaut ist, kannst du die erkannten Daten trotzdem in der Tabelle prüfen.</p>
+              <div class="steps-grid">
+                <div class="step-card"><span class="step-no">1</span><h3>Indikator wählen</h3><p class="muted">Inflation, Arbeitsmarkt, BIP, Energie, Außenhandel, Wohnen und weitere Themen.</p></div>
+                <div class="step-card"><span class="step-no">2</span><h3>Daten laden</h3><p class="muted">Ein oder mehrere IDs werden abgefragt. Mehrere Reihen werden zusammengeführt.</p></div>
+                <div class="step-card"><span class="step-no">3</span><h3>Darstellung wählen</h3><p class="muted">Linie, Balken, Indexwert, Vorjahresvergleich oder gleitender Durchschnitt.</p></div>
+                <div class="step-card"><span class="step-no">4</span><h3>Material nutzen</h3><p class="muted">Diagramm, Statistik und Tabelle direkt als Grundlage für Unterrichtsfragen verwenden.</p></div>
+              </div>
+            </div>
+            <div class="plain-card">
+              <h2>Hinweis zur Verlässlichkeit</h2>
+              <p>Die Datei arbeitet live im Browser. Wenn CORS, Netz oder API-Struktur blockieren, wird eine Demo-Reihe geladen, damit die Oberfläche weiter benutzbar bleibt.</p>
+              <div class="formula-card"><strong>API-Endpunkt:</strong><br><span class="small-text">https://www.dashboard-deutschland.de/api/tile/indicators?ids=...</span></div>
+              <div class="toolbar"><button class="green" id="printBtn" type="button">Drucken / PDF</button><button class="secondary" id="demoBtn" type="button">Demo laden</button></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section-row">
+        <div class="badge">VT1</div>
+        <div class="box">
+          <div class="box-title">Diagramm-Generator</div>
+          <div class="box-body">
+            <div class="lab-layout">
+              <div class="control-panel">
+                <div class="panel-head"><div><h3>Daten auswählen</h3><p class="small-text">Mehrfachauswahl möglich. Bei sehr großen Reihen wird automatisch reduziert.</p></div><div class="loader" id="loader"><span class="spinner"></span> lädt</div></div>
+                <div class="controls">
+                  <div class="control-row"><span class="control-letter">1</span><div class="control-main"><label for="categorySelect">Thema</label><select id="categorySelect"></select><small>Filtert die Indikatorenliste.</small></div></div>
+                  <div class="control-row"><span class="control-letter">2</span><div class="control-main"><label>Indikatoren</label><div class="checkbox-list" id="indicatorList"></div><div class="pill-row" id="selectedPills"></div></div></div>
+                  <div class="control-row"><span class="control-letter">3</span><div class="control-main"><label for="customIds">Eigene API-ID(s)</label><textarea id="customIds" placeholder="z. B. tile_1668694599167;tile_1666958835081"></textarea><small>Optional. Semikolon oder Zeilenumbruch möglich. Wenn hier etwas steht, wird die Auswahl oben ignoriert.</small></div></div>
+                  <div class="control-row"><span class="control-letter">4</span><div class="control-main"><label for="chartType">Diagrammtyp</label><select id="chartType"><option value="line">Liniendiagramm</option><option value="bar">Balkendiagramm</option></select></div></div>
+                  <div class="control-row"><span class="control-letter">5</span><div class="control-main"><label for="transformMode">Auswertung</label><select id="transformMode"><option value="raw">Originalwerte</option><option value="index">Index: erster sichtbarer Wert = 100</option><option value="change">Veränderung zum Vorwert</option><option value="ma3">Gleitender Durchschnitt über 3 Werte</option></select></div></div>
+                  <div class="control-row"><span class="control-letter">6</span><div class="control-main"><label>Zeitraum begrenzen</label><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><input id="fromYear" type="number" placeholder="von Jahr"><input id="toYear" type="number" placeholder="bis Jahr"></div><small>Leer lassen, um den ganzen Zeitraum zu zeigen.</small></div></div>
+                  <div class="toolbar"><button id="loadBtn" type="button">Daten laden</button><button class="ghost" id="redrawBtn" type="button">Neu zeichnen</button><button class="secondary" id="copyCsvBtn" type="button">CSV kopieren</button></div>
+                  <div class="feedback" id="statusBox">Wähle einen oder mehrere Indikatoren und lade die Daten.</div>
+                </div>
+              </div>
+
+              <div class="chart-column">
+                <div class="chart-toolbar"><div><h2 id="chartTitle">Noch keine Daten geladen</h2><p id="chartSub">Nach dem Laden erscheinen hier Diagramm, Kennwerte und Datentabelle.</p></div><div class="toolbar" style="margin:0"><button class="ghost small" id="togglePointsBtn" type="button">Punkte an/aus</button><button class="ghost small" id="toggleGridBtn" type="button">Raster an/aus</button></div></div>
+                <div class="chart-wrap"><svg id="mainGraph" viewBox="0 0 840 500" role="img" aria-label="Diagramm aus Dashboard-Deutschland-Daten"></svg></div>
+                <div class="legend" id="legend"></div>
+                <div class="stat-grid" id="statGrid"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section-row">
+        <div class="badge">VT2</div>
+        <div class="box">
+          <div class="box-title">Datentabelle und Unterrichtsimpuls</div>
+          <div class="box-body">
+            <div class="intro-grid">
+              <div>
+                <h2>Erkannte Daten</h2>
+                <div class="data-table-wrap"><table class="data-table" id="dataTable"><thead><tr><th>Datum</th><th>Reihe</th><th>Wert</th></tr></thead><tbody><tr><td colspan="3">Noch keine Daten geladen.</td></tr></tbody></table></div>
+              </div>
+              <div class="plain-card">
+                <h2>Automatischer Arbeitsauftrag</h2>
+                <p id="taskText">Lade zuerst Daten. Danach wird hier ein passender Analyseauftrag erzeugt.</p>
+                <div class="toolbar"><button class="yellow" id="taskBtn" type="button">Auftrag neu formulieren</button></div>
+                <div class="formula-card"><strong>Operatoren:</strong> beschreiben · erklären · beurteilen · begründen · vergleichen</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="source-note">Erstellt als lokale HTML-Datei. Die Daten werden, sofern erreichbar, live vom Dashboard-Deutschland-Endpunkt geladen. Für produktive Nutzung sollte man Caching einbauen, weil offene Portale und JSON-Strukturen sich ändern können.</div>
+    </article>
+  </main>
+
+<script>
+const API_BASE = 'https://www.dashboard-deutschland.de/api/tile/indicators?ids=';
+const COLORS = ['#2f6fa3','#c0504d','#70ad47','#8a6bb7','#d08a3d','#4f9a8b','#9d7600'];
+const state = { raw:[], rows:[], showPoints:true, showGrid:true, lastTaskIndex:0 };
+const indicators = [
+  {cat:'Preise & Inflation', name:'Preisveränderung', id:'tile_1668694599167'},
+  {cat:'Arbeitsmarkt', name:'Arbeitslosigkeit und offene Stellen', id:'tile_1666958835081'},
+  {cat:'Konjunktur', name:'ifo Geschäftsklima', id:'tile_1667288019608'},
+  {cat:'Konjunktur', name:'HCOB Einkaufsmanagerindex', id:'tile_1667982123933'},
+  {cat:'Konjunktur', name:'ZEW Konjunkturausblick', id:'tile_1667228531297'},
+  {cat:'Konjunktur', name:'BIP-Aggregate', id:'tile_1667814729862'},
+  {cat:'Konsum', name:'Einzelhandelsumsatz', id:'tile_1667460685909'},
+  {cat:'Konsum', name:'Stimmungsindikatoren Konsum', id:'tile_1667983271066'},
+  {cat:'Energie', name:'Stromverbrauch', id:'tile_1667214343714'},
+  {cat:'Energie', name:'Gasimporte nach Deutschland', id:'tile_1667993866759'},
+  {cat:'Energie', name:'Mineralölprodukte: Verbrauch', id:'tile_1663665588691'},
+  {cat:'Energie', name:'Tankstellenumsatz mit Kraftstoffen', id:'tile_1663667870377'},
+  {cat:'Wohnen & Bau', name:'Baugenehmigungen Wohnungen', id:'data_woh_baugenehmigungen_wohnungen'},
+  {cat:'Wohnen & Bau', name:'Wohnfläche in genehmigten Neubauten', id:'data_woh_baugenehmigungen_wohnflaeche'},
+  {cat:'Wohnen & Bau', name:'Auftragseingang Bauhauptgewerbe', id:'data_bau_auftragseingang'},
+  {cat:'Wohnen & Bau', name:'Baumaterialien Preisentwicklung', id:'tile_1667308898055'},
+  {cat:'Außenhandel', name:'Außenhandelsbilanz', id:'data_aussenhandelsbilanz'},
+  {cat:'Außenhandel', name:'Exporterwartungen und Containerumschlag', id:'tile_1666962783823'},
+  {cat:'Mobilität', name:'Flugverkehr Deutschland', id:'tile_1667987544456'},
+  {cat:'Mobilität', name:'Passantenfrequenzindex', id:'tile_1667982573430'},
+  {cat:'Rohstoffe', name:'Weltmarktpreise für Weizen', id:'tile_1654606920834'},
+  {cat:'Rohstoffe', name:'Gold- und Kupferpreis', id:'data_preise_gold_kupfer'},
+  {cat:'Staat & Finanzen', name:'Steuereinnahmen Gemeinschaft/Bund/Länder', id:'data_gemeinschaft_bundes_landessteuern'},
+  {cat:'Staat & Finanzen', name:'Umlaufrenditen Anleihen', id:'data_staats_und_unt_anleihen'}
+];
+const demoRows = [
+  ['2022-01-01','Preisveränderung',104],['2022-04-01','Preisveränderung',107],['2022-07-01','Preisveränderung',111],['2022-10-01','Preisveränderung',114],['2023-01-01','Preisveränderung',116],['2023-04-01','Preisveränderung',117],['2023-07-01','Preisveränderung',118],['2023-10-01','Preisveränderung',119],['2024-01-01','Preisveränderung',120],['2024-04-01','Preisveränderung',121],['2024-07-01','Preisveränderung',122],['2024-10-01','Preisveränderung',123],['2025-01-01','Preisveränderung',124],['2025-04-01','Preisveränderung',125],['2025-07-01','Preisveränderung',126],['2025-10-01','Preisveränderung',127],
+  ['2022-01-01','Arbeitslosigkeit',5.1],['2022-04-01','Arbeitslosigkeit',5.0],['2022-07-01','Arbeitslosigkeit',5.4],['2022-10-01','Arbeitslosigkeit',5.3],['2023-01-01','Arbeitslosigkeit',5.7],['2023-04-01','Arbeitslosigkeit',5.6],['2023-07-01','Arbeitslosigkeit',5.8],['2023-10-01','Arbeitslosigkeit',5.7],['2024-01-01','Arbeitslosigkeit',6.1],['2024-04-01','Arbeitslosigkeit',5.9],['2024-07-01','Arbeitslosigkeit',6.0],['2024-10-01','Arbeitslosigkeit',6.0],['2025-01-01','Arbeitslosigkeit',6.2],['2025-04-01','Arbeitslosigkeit',6.1],['2025-07-01','Arbeitslosigkeit',6.3],['2025-10-01','Arbeitslosigkeit',6.2]
+].map(([date,series,value])=>({date,series,value:Number(value),source:'Demo'}));
+function $(id){return document.getElementById(id)}
+function fmt(v,max=2){ if(v===null||v===undefined||Number.isNaN(v)) return '–'; return new Intl.NumberFormat('de-DE',{maximumFractionDigits:max}).format(v); }
+function escapeHtml(str){return String(str).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]))}
+function init(){
+  const cats=['Alle Themen',...Array.from(new Set(indicators.map(i=>i.cat))).sort()];
+  $('categorySelect').innerHTML=cats.map(c=>`<option>${c}</option>`).join('');
+  $('categorySelect').addEventListener('change',renderIndicatorList);
+  $('printBtn').addEventListener('click',()=>window.print()); $('demoBtn').addEventListener('click',()=>loadDemo('Demo geladen.'));
+  $('loadBtn').addEventListener('click',loadLive); $('redrawBtn').addEventListener('click',redraw); $('copyCsvBtn').addEventListener('click',copyCsv);
+  $('chartType').addEventListener('change',redraw); $('transformMode').addEventListener('change',redraw); $('fromYear').addEventListener('input',redraw); $('toYear').addEventListener('input',redraw);
+  $('togglePointsBtn').addEventListener('click',()=>{state.showPoints=!state.showPoints;redraw()}); $('toggleGridBtn').addEventListener('click',()=>{state.showGrid=!state.showGrid;redraw()});
+  $('taskBtn').addEventListener('click',makeTask);
+  renderIndicatorList(); document.querySelector('.indicator-check').checked=true; updatePills(); drawEmpty();
+}
+function renderIndicatorList(){
+  const cat=$('categorySelect').value; const list=indicators.filter(i=>cat==='Alle Themen'||i.cat===cat);
+  $('indicatorList').innerHTML=list.map(i=>`<label class="check-item"><input class="indicator-check" type="checkbox" value="${i.id}" data-name="${escapeHtml(i.name)}"><span><strong>${escapeHtml(i.name)}</strong><br><span class="small-text">${escapeHtml(i.cat)} · ${escapeHtml(i.id)}</span></span></label>`).join('');
+  document.querySelectorAll('.indicator-check').forEach(cb=>cb.addEventListener('change',updatePills)); updatePills();
+}
+function selectedIds(){
+  const custom=$('customIds').value.trim(); if(custom) return custom.split(/[;\n,]+/).map(s=>s.trim()).filter(Boolean);
+  return [...document.querySelectorAll('.indicator-check:checked')].map(cb=>cb.value);
+}
+function updatePills(){ const ids=selectedIds(); $('selectedPills').innerHTML=ids.length?ids.map(id=>`<span class="pill">${escapeHtml(id)}</span>`).join(''):'<span class="small-text">Noch nichts ausgewählt.</span>'; }
+async function loadLive(){
+  updatePills(); const ids=selectedIds(); if(!ids.length){setStatus('Wähle mindestens einen Indikator aus.', 'error'); return;}
+  $('loader').classList.add('active'); setStatus('Daten werden geladen…','hint');
+  try{
+    const url=API_BASE+encodeURIComponent(ids.join(';')).replaceAll('%3B',';');
+    const res=await fetch(url,{headers:{'Accept':'application/json'}}); if(!res.ok) throw new Error('HTTP '+res.status);
+    const json=await res.json(); state.raw=json; let rows=extractRows(json, ids);
+    if(!rows.length) throw new Error('Keine automatisch erkennbare Zeitreihe gefunden.');
+    state.rows=rows; setStatus(`${rows.length} Datenpunkte aus ${ids.length} ID(s) geladen.`, 'success'); redraw();
+  }catch(err){ console.warn(err); loadDemo('Live-Daten konnten nicht geladen oder nicht erkannt werden. Demo-Reihe geladen. Grund: '+err.message, true); }
+  finally{$('loader').classList.remove('active');}
+}
+function loadDemo(message, warn=false){ state.raw=[]; state.rows=[...demoRows]; setStatus(message, warn?'hint':'success'); redraw(); }
+function setStatus(text,type){ $('statusBox').className='feedback '+(type||''); $('statusBox').textContent=text; }
+function extractRows(json, ids){
+  const rows=[]; const roots=Array.isArray(json)?json:[json];
+  roots.forEach((root,idx)=>{
+    const rootName=findName(root)||ids[idx]||'Indikator';
+    const arrays=[]; collectArrays(root, arrays, rootName);
+    arrays.forEach(obj=>{
+      const arr=obj.arr; if(arr.length<2 || typeof arr[0]!=='object') return;
+      const keys=Object.keys(arr[0]); const dateKey=keys.find(k=>/date|time|zeit|jahr|month|monat|period|label|x/i.test(k));
+      const valueKeys=keys.filter(k=>/value|wert|y$|amount|index|quote|rate|stand|anzahl|zahl/i.test(k) && typeof toNumber(arr.find(r=>r[k]!=null)?.[k])==='number');
+      if(dateKey && valueKeys.length){
+        valueKeys.slice(0,6).forEach(vk=>arr.forEach(r=>{ const val=toNumber(r[vk]); const date=parseDateish(r[dateKey]); if(date && typeof val==='number') rows.push({date,series:labelFrom(obj.name, vk, rootName),value:val,source:rootName}); }));
+      }
+      if(keys.length>=2 && !dateKey){
+        const dk=keys[0]; const vk=keys.find(k=>typeof toNumber(arr.find(r=>r[k]!=null)?.[k])==='number');
+        if(vk) arr.forEach(r=>{ const val=toNumber(r[vk]); const date=parseDateish(r[dk]); if(date && typeof val==='number') rows.push({date,series:labelFrom(obj.name, vk, rootName),value:val,source:rootName}); });
+      }
+    });
+  });
+  // fallback: direct recursive point pairs
+  if(!rows.length){
+    const flat=[]; collectObjects(json,flat,'');
+    flat.forEach(o=>{ const keys=Object.keys(o.obj); const dk=keys.find(k=>/date|time|jahr|month|monat|period|label|x/i.test(k)); const vk=keys.find(k=>/value|wert|y$|index|rate|quote/i.test(k)); if(dk&&vk){const date=parseDateish(o.obj[dk]); const val=toNumber(o.obj[vk]); if(date&&typeof val==='number') rows.push({date,series:o.path.split('.').slice(-3).join(' / ')||'Reihe',value:val,source:'API'});}})
+  }
+  const seen=new Set(); return rows.filter(r=>{ const key=r.date+'|'+r.series+'|'+r.value; if(seen.has(key)) return false; seen.add(key); return true; }).sort((a,b)=>a.date.localeCompare(b.date));
+}
+function collectArrays(node,out,name,path=''){
+  if(!node||typeof node!=='object') return;
+  if(Array.isArray(node)){out.push({arr:node,name:path||name}); node.forEach((x,i)=>collectArrays(x,out,name,path)); return;}
+  for(const [k,v] of Object.entries(node)){ const nextName=/title|name|label|headline/i.test(k)&&typeof v==='string'?v:name; collectArrays(v,out,nextName,path?path+' / '+k:k); }
+}
+function collectObjects(node,out,path){ if(!node||typeof node!=='object') return; if(!Array.isArray(node)) out.push({obj:node,path}); for(const [k,v] of Object.entries(node)) collectObjects(v,out,path?path+'.'+k:k); }
+function findName(node){ let found=''; function walk(n){ if(found||!n||typeof n!=='object')return; for(const [k,v] of Object.entries(n)){ if(typeof v==='string'&&/title|name|headline|label/i.test(k)&&v.length>2&&v.length<120){found=v;return;} if(typeof v==='object') walk(v); } } walk(node); return found; }
+function labelFrom(path,key,root){ const parts=String(path||'').split(' / ').filter(Boolean); let label=parts.slice(-2).join(' / '); if(!label || label.length>80) label=root; if(!new RegExp(key,'i').test(label)) label += ' · '+key; return label.replace(/data|datasets|series|values/gi,'').replace(/\/+/g,'/').trim(); }
+
+function toNumber(v){
+  if(v===null||v===undefined||v==='') return null;
+  if(typeof v==='number') return Number.isFinite(v)?v:null;
+  const cleaned=String(v).replace(/\s/g,'').replace(',', '.').replace(/[^0-9+\-.eE]/g,'');
+  const n=Number(cleaned);
+  return Number.isFinite(n)?n:null;
+}
+function parseDateish(v){
+  if(v===null||v===undefined) return null;
+  if(v instanceof Date) return v.toISOString().slice(0,10);
+  let s=String(v).trim();
+  if(/^\d{4}$/.test(s)) return s+'-01-01';
+  if(/^\d{4}[-/]\d{1,2}$/.test(s)){const [y,m]=s.split(/[-/]/); return `${y}-${String(m).padStart(2,'0')}-01`;}
+  if(/^\d{1,2}[.]\d{4}$/.test(s)){const [m,y]=s.split('.'); return `${y}-${String(m).padStart(2,'0')}-01`;}
+  if(/^\d{1,2}[.]\d{1,2}[.]\d{4}$/.test(s)){const [d,m,y]=s.split('.'); return `${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`;}
+  const d=new Date(s); if(!Number.isNaN(d.getTime())) return d.toISOString().slice(0,10);
+  return null;
+}
+function filteredRows(){
+  let rows=[...state.rows]; const fy=Number($('fromYear').value)||null; const ty=Number($('toYear').value)||null;
+  rows=rows.filter(r=>(!fy||Number(r.date.slice(0,4))>=fy)&&(!ty||Number(r.date.slice(0,4))<=ty));
+  const mode=$('transformMode').value; const groups=groupBy(rows,r=>r.series); const out=[];
+  for(const [series,arr] of groups){
+    const sorted=arr.sort((a,b)=>a.date.localeCompare(b.date));
+    const first=sorted.find(r=>r.value!==0)?.value || sorted[0]?.value || 1;
+    sorted.forEach((r,i)=>{
+      let value=r.value;
+      if(mode==='index') value=r.value/first*100;
+      if(mode==='change') value=i? r.value-sorted[i-1].value : 0;
+      if(mode==='ma3'){ const slice=sorted.slice(Math.max(0,i-2),i+1); value=slice.reduce((sum,x)=>sum+x.value,0)/slice.length; }
+      out.push({...r,value,originalValue:r.value});
+    });
+  }
+  return out;
+}
+function groupBy(arr,fn){ const m=new Map(); arr.forEach(x=>{const k=fn(x); if(!m.has(k))m.set(k,[]); m.get(k).push(x);}); return m; }
+function redraw(){ const rows=filteredRows(); state.viewRows=rows; drawChart(rows); renderTable(rows); renderStats(rows); makeTask(false); }
+function drawEmpty(){ const svg=$('mainGraph'); svg.innerHTML='<rect width="840" height="500" fill="#fff"/><text x="420" y="245" text-anchor="middle" fill="#6f6f6f" font-size="18" font-weight="700">Noch keine Daten geladen</text><text x="420" y="274" text-anchor="middle" fill="#8a8a8a" font-size="13">Wähle links einen Indikator und klicke auf Daten laden.</text>'; }
+function drawChart(rows){
+  if(!rows.length){drawEmpty();return;}
+  const svg=$('mainGraph'); svg.innerHTML=''; const w=840,h=500,l=64,r=24,t=26,b=58,pw=w-l-r,ph=h-t-b;
+  const series=[...new Set(rows.map(r=>r.series))].slice(0,7); const dates=[...new Set(rows.map(r=>r.date))].sort();
+  const values=rows.map(r=>r.value).filter(Number.isFinite); let minY=Math.min(...values), maxY=Math.max(...values); if(minY===maxY){minY-=1;maxY+=1;} const pad=(maxY-minY)*.12; minY-=pad; maxY+=pad;
+  const xScale=date=> l + (dates.indexOf(date)/(Math.max(1,dates.length-1))) * pw; const yScale=v=> t + (maxY-v)/(maxY-minY)*ph;
+  svg.appendChild(el('rect',{x:0,y:0,width:w,height:h,fill:'#fff'}));
+  if(state.showGrid){
+    for(let i=0;i<=5;i++){ const y=t+i*ph/5; svg.appendChild(el('line',{x1:l,y1:y,x2:w-r,y2:y,stroke:'#e3e6e9'})); const val=maxY-(maxY-minY)*i/5; svg.appendChild(el('text',{x:l-9,y:y+4,'text-anchor':'end',fill:'#6d6d6d','font-size':12},fmt(val))); }
+  }
+  const tickCount=Math.min(8,dates.length);
+  for(let i=0;i<tickCount;i++){ const idx=Math.round(i*(dates.length-1)/Math.max(1,tickCount-1)); const date=dates[idx]; const x=xScale(date); if(state.showGrid) svg.appendChild(el('line',{x1:x,y1:t,x2:x,y2:t+ph,stroke:'#eef0f2'})); svg.appendChild(el('text',{x,y:t+ph+24,'text-anchor':'middle',fill:'#6d6d6d','font-size':12},shortDate(date))); }
+  svg.appendChild(el('line',{x1:l,y1:t+ph,x2:w-r,y2:t+ph,stroke:'#6f6f6f','stroke-width':1.4})); svg.appendChild(el('line',{x1:l,y1:t,x2:l,y2:t+ph,stroke:'#6f6f6f','stroke-width':1.4}));
+  if($('chartType').value==='bar') drawBars(svg,rows,series,dates,xScale,yScale,t+ph); else drawLines(svg,rows,series,xScale,yScale);
+  renderLegend(series); $('chartTitle').textContent=series.length===1?series[0]:'Vergleich von '+series.length+' Datenreihen'; $('chartSub').textContent=`${rows.length} Datenpunkte · ${shortDate(dates[0])} bis ${shortDate(dates[dates.length-1])} · ${labelTransform()}`;
+}
+function drawLines(svg,rows,series,xScale,yScale){
+  series.forEach((s,si)=>{ const arr=rows.filter(r=>r.series===s).sort((a,b)=>a.date.localeCompare(b.date)); let d=''; arr.forEach((r,i)=>{d+=(i?'L':'M')+xScale(r.date).toFixed(1)+' '+yScale(r.value).toFixed(1)+' ';}); svg.appendChild(el('path',{d,fill:'none',stroke:COLORS[si%COLORS.length],'stroke-width':3.5,'stroke-linecap':'round','stroke-linejoin':'round'})); if(state.showPoints) arr.forEach(r=>svg.appendChild(el('circle',{cx:xScale(r.date),cy:yScale(r.value),r:3.2,fill:COLORS[si%COLORS.length],stroke:'#fff','stroke-width':1.2}))); });
+}
+function drawBars(svg,rows,series,dates,xScale,yScale,zeroY){
+  const base=Math.max(...rows.map(r=>r.value))>=0 && Math.min(...rows.map(r=>r.value))<=0 ? yScale(0):zeroY; const slot=720/Math.max(1,dates.length); const bw=Math.max(2,Math.min(18,slot/(series.length+1)));
+  dates.forEach(date=>{ series.forEach((s,si)=>{ const row=rows.find(x=>x.date===date&&x.series===s); if(!row)return; const x=xScale(date)-series.length*bw/2+si*bw; const y=yScale(Math.max(0,row.value)); const height=Math.abs(base-yScale(row.value)); svg.appendChild(el('rect',{x,y,width:bw*.88,height:Math.max(1,height),rx:3,fill:COLORS[si%COLORS.length],opacity:.86})); }); });
+}
+function el(tag,attrs={},text=''){const e=document.createElementNS('http://www.w3.org/2000/svg',tag); Object.entries(attrs).forEach(([k,v])=>e.setAttribute(k,String(v))); if(text!=='')e.textContent=text; return e;}
+function shortDate(d){ if(!d)return '–'; const [y,m,day]=d.split('-'); if(m==='01'&&day==='01') return y; return `${m}/${y}`; }
+function labelTransform(){ return {raw:'Originalwerte', index:'Index: erster sichtbarer Wert = 100', change:'Veränderung zum Vorwert', ma3:'gleitender Durchschnitt über 3 Werte'}[$('transformMode').value]; }
+function renderLegend(series){ $('legend').innerHTML=series.map((s,i)=>`<span class="legend-item"><span class="swatch" style="background:${COLORS[i%COLORS.length]}"></span>${escapeHtml(shorten(s,46))}</span>`).join(''); }
+function shorten(s,n){return String(s).length>n?String(s).slice(0,n-1)+'…':String(s)}
+function renderStats(rows){
+  if(!rows.length){$('statGrid').innerHTML='';return;} const groups=groupBy(rows,r=>r.series); let firstSeries=[...groups.keys()][0]; const arr=groups.get(firstSeries).sort((a,b)=>a.date.localeCompare(b.date)); const first=arr[0], last=arr[arr.length-1]; const min=arr.reduce((a,b)=>a.value<b.value?a:b); const max=arr.reduce((a,b)=>a.value>b.value?a:b); const diff=last.value-first.value;
+  $('statGrid').innerHTML=`<div class="stat-card"><div class="kicker k-blue">Startwert</div><div class="value">${fmt(first.value)}</div><div class="note">${shortDate(first.date)}</div></div><div class="stat-card"><div class="kicker k-green">Letzter Wert</div><div class="value">${fmt(last.value)}</div><div class="note">${shortDate(last.date)}</div></div><div class="stat-card"><div class="kicker k-orange">Veränderung</div><div class="value">${diff>=0?'+':''}${fmt(diff)}</div><div class="note">vom Start bis zum Ende</div></div><div class="stat-card"><div class="kicker k-purple">Spannweite</div><div class="value">${fmt(max.value-min.value)}</div><div class="note">Minimum ${fmt(min.value)} · Maximum ${fmt(max.value)}</div></div>`;
+}
+function renderTable(rows){ const body=$('dataTable').querySelector('tbody'); const visible=rows.slice(-300); body.innerHTML=visible.length?visible.map(r=>`<tr><td>${escapeHtml(r.date)}</td><td>${escapeHtml(shorten(r.series,80))}</td><td>${fmt(r.value)}</td></tr>`).join(''):'<tr><td colspan="3">Keine Daten im gewählten Zeitraum.</td></tr>'; }
+function makeTask(force=true){
+  const rows=state.viewRows||[]; if(!rows.length){$('taskText').textContent='Lade zuerst Daten. Danach wird hier ein passender Analyseauftrag erzeugt.';return;} const series=[...new Set(rows.map(r=>r.series))];
+  const templates=[
+    'Beschreibe die Entwicklung der dargestellten Reihe(n). Arbeite mit Anfangswert, Endwert, auffälligen Hoch- und Tiefpunkten sowie mindestens einer konkreten Zahl aus der Tabelle.',
+    'Erkläre zwei mögliche Ursachen für die sichtbare Entwicklung. Trenne dabei sauber zwischen dem, was das Diagramm zeigt, und dem, was du aus wirtschaftlichem oder politischem Wissen ableitest.',
+    'Vergleiche die Reihen miteinander. Welche Reihe verändert sich stärker, welche stabiler? Begründe deine Einschätzung mit konkreten Werten.',
+    'Beurteile, welche Folgen die dargestellte Entwicklung für private Haushalte, Unternehmen oder den Staat haben kann. Formuliere mindestens ein Gegenargument.'
+  ];
+  if(force) state.lastTaskIndex=(state.lastTaskIndex+1)%templates.length; $('taskText').textContent=templates[state.lastTaskIndex]+` Thema: ${series.map(s=>shorten(s,40)).join(' / ')}.`;
+}
+async function copyCsv(){
+  const rows=state.viewRows||[]; if(!rows.length){setStatus('Keine Daten zum Kopieren vorhanden.','error');return;}
+  const csv='Datum;Reihe;Wert\n'+rows.map(r=>`${r.date};"${String(r.series).replaceAll('"','""')}";${String(r.value).replace('.',',')}`).join('\n');
+  try{await navigator.clipboard.writeText(csv); setStatus('CSV wurde in die Zwischenablage kopiert.','success');}catch{setStatus('Kopieren wurde vom Browser blockiert. CSV steht in der Entwicklerkonsole.','hint'); console.log(csv);}
+}
+init();
+</script>
+</body>
+</html>
